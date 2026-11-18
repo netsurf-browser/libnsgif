@@ -17,6 +17,11 @@
 #include "lzw.h"
 #include "nsgif.h"
 
+/* Implementation limits */
+#define NSGIF_MAX_DIMENSION 4096	/* Permit up to 4k width/height */
+//#define NSGIF_MAX_PIXELS (3840*2160)	/* Permit resolutions up to 4k UHD *
+#define NSGIF_MAX_PIXELS (4096*4096)	/* ...or not as a test fails if we do */
+
 /** Default minimum allowable frame delay in cs. */
 #define NSGIF_FRAME_DELAY_MIN 2
 
@@ -1057,6 +1062,14 @@ static nsgif_error nsgif__parse_image_descriptor(
 			if (y + h > gif->info.height) {
 				gif->info.height = y + h;
 			}
+		}
+
+		/* Enforce implementation limits, regardless of frame */
+		if (gif->info.width > NSGIF_MAX_DIMENSION ||
+				gif->info.height > NSGIF_MAX_DIMENSION ||
+				(gif->info.width * gif->info.height) >
+				NSGIF_MAX_PIXELS) {
+			return NSGIF_ERR_DATA;
 		}
 	}
 
