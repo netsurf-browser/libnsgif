@@ -110,7 +110,7 @@ static void *bitmap_create(int width, int height)
 {
 	/* Ensure a stupidly large bitmap is not created */
 	if (width > 4096 || height > 4096) {
-		return NULL;
+		assert(0 && "Bitmap dimensions too large");
 	}
 
 	return calloc(width * height, BYTES_PER_PIXEL);
